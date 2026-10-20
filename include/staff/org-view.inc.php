@@ -57,6 +57,15 @@ if(!defined('OSTSCPINC') || !$thisstaff || !is_object($org)) die('Invalid path')
                     <th><?php echo __('Account Manager'); ?>:</th>
                     <td><?php echo $org->getAccountManager(); ?>&nbsp;</td>
                 </tr>
+                <tr>
+                    <th><?php echo __('Support Credit'); ?>:</th>
+                    <td><?php
+                        if ($credit = $org->getSupportCreditUsage())
+                            echo sprintf('%d/%d', $credit['used'], $credit['total']);
+                        else
+                            echo __('Unlimited');
+                    ?>&nbsp;</td>
+                </tr>
             </table>
         </td>
         <td width="50%" style="vertical-align:top">

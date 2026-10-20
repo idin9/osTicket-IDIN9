@@ -137,4 +137,34 @@ class Task2PDF extends mPDFWithLocalImages {
     }
 }
 
+// Job Report (on-site support activity report)
+class JobReport2PDF extends mPDFWithLocalImages {
+
+    var $ticket = null;
+
+    function __construct($ticket, $psize='Letter') {
+
+        $this->ticket = $ticket;
+
+        parent::__construct(['mode' => 'utf-8', 'format' => $psize,
+            'tempDir' => sys_get_temp_dir(), 'autoLangToFont' => true,
+            'autoScriptToLang' => true]);
+        $this->_print();
+    }
+
+    function _print() {
+        global $thisstaff, $cfg, $ost;
+
+        if (!($ticket = $this->ticket) || !$thisstaff)
+            return;
+
+        ob_start();
+        include STAFFINC_DIR.'templates/ticket-jobreport.tmpl.php';
+        $html = ob_get_clean();
+
+        $this->autoScriptToLang = true;
+        $this->WriteHtml($html, 0, true, true);
+    }
+}
+
 ?>

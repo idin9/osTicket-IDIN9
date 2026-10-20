@@ -3592,6 +3592,25 @@ implements RestrictedAccess, Threadable, Searchable {
         exit;
     }
 
+    // On-site support Job Report as PDF (pre-filled from the ticket)
+    function jobReportExport($psize='Letter') {
+        global $thisstaff;
+
+        require_once(INCLUDE_DIR.'class.pdf.php');
+        if (!is_string($psize)) {
+            if ($_SESSION['PAPER_SIZE'])
+                $psize = $_SESSION['PAPER_SIZE'];
+            elseif (!$thisstaff || !($psize = $thisstaff->getDefaultPaperSize()))
+                $psize = 'Letter';
+        }
+
+        $pdf = new JobReport2PDF($this, $psize);
+        $name = 'Job-Report-'.$this->getNumber().'.pdf';
+        Http::download($name, 'application/pdf', $pdf->output($name, 'S'));
+        $_SESSION['PAPER_SIZE'] = $psize;
+        exit;
+    }
+
     function zipExport($notes=true, $tasks=false) {
         $exporter = new TicketZipExporter($this);
         $exporter->download(['notes'=>$notes, 'tasks'=>$tasks]);

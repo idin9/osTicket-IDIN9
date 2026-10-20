@@ -96,6 +96,8 @@ if($ticket->isOverdue())
                  class="icon-file-text-alt"></i> <?php echo __('Thread + Internal Notes'); ?></a>
                  <li title="PDF File"><a class="no-pjax" target="_blank" href="tickets.php?id=<?php echo $ticket->getId(); ?>&a=print&notes=1&events=1"><i
                  class="icon-file-text-alt"></i> <?php echo __('Thread + Internal Notes + Events'); ?></a>
+                 <li title="PDF File"><a class="no-pjax" target="_blank" href="tickets.php?id=<?php echo $ticket->getId(); ?>&a=jobreport"><i
+                 class="icon-briefcase"></i> <?php echo __('Job Report'); ?></a>
                  <?php if (extension_loaded('zip')) { ?>
                  <li title="ZIP Archive"><a class="no-pjax" target="_blank" href="tickets.php?id=<?php echo $ticket->getId(); ?>&a=zip&notes=1"><i
                  class="icon-folder-close-alt"></i> <?php echo __('Thread + Internal Notes + Attachments'); ?></a>
@@ -484,6 +486,15 @@ if($ticket->isOverdue())
                             </div>
                         </td>
                     </tr>
+<?php   if (($org = $user->getOrganization()) && ($credit = $org->getSupportCreditUsage())) { ?>
+                <tr>
+                    <th><?php echo __('Support Credit'); ?>:</th>
+                    <td><i class="icon-list-alt"></i>
+                        <b><?php echo sprintf('%d/%d', $credit['used'], $credit['total']); ?></b>
+                        <?php echo __('support tickets used'); ?>
+                    </td>
+                </tr>
+<?php   } # end credit ?>
 <?php   } # end if (user->org) ?>
                 <tr>
                   <th><?php echo __('Source'); ?>:</th>

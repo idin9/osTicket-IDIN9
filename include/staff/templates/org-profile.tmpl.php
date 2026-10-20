@@ -163,6 +163,17 @@ if ($ticket && $ticket->getOwnerId() == $user->getId())
                 </td>
             </tr>
             <tr>
+                <td width="180">
+                    <?php echo __('Support Credit'); ?>:
+                </td>
+                <td>
+                    <input type="number" min="0" step="1" size="10" name="support_credit"
+                        value="<?php echo (int) $info['support_credit']; ?>">
+                    <?php echo __('Total support tickets allowed for this organization (0 = unlimited)'); ?>
+                    <br/><span class="error"><?php echo $errors['support_credit']; ?></span>
+                </td>
+            </tr>
+            <tr>
                 <th colspan="2">
                     <?php echo __('Email Domain'); ?>
                     <i class="help-tip icon-question-sign" href="#email_domain"></i>
