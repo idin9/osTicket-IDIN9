@@ -1,5 +1,5 @@
 <?php
-// On-site support Job Report — rendered to PDF by JobReport2PDF
+// On-site support Job Report — rendered to PDF by Ticket2PDF
 $user = $ticket->getOwner();
 $org = $user ? $user->getOrganization() : null;
 ?>
@@ -65,17 +65,17 @@ div.hr {
 <?php } ?>
     <div class="hr">&nbsp;</div>
     <table width="100%"><tr>
-        <td class="flush-left"><?php echo (string) $ost->company; ?></td>
-        <td class="flush-right"><?php echo Format::daydatetime(Misc::gmtime()); ?></td>
+        <td><?php echo (string) $ost->company; ?></td>
+        <td><?php echo Format::daydatetime(Misc::gmtime()); ?></td>
     </tr></table>
 </htmlpageheader>
 
 <htmlpagefooter name="def" style="display:none">
     <div class="hr">&nbsp;</div>
     <table width="100%"><tr>
-        <td class="flush-left"><?php echo sprintf(__('Job Report &mdash; Ticket #%s'),
+        <td><?php echo sprintf(__('Job Report &mdash; Ticket #%s'),
             $ticket->getNumber()); ?></td>
-        <td class="flush-right"><?php echo __('Page'); ?> {PAGENO}</td>
+        <td><?php echo __('Page'); ?> {PAGENO}</td>
     </tr></table>
 </htmlpagefooter>
 

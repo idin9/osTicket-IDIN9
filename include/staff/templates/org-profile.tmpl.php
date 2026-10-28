@@ -170,7 +170,6 @@ if ($ticket && $ticket->getOwnerId() == $user->getId())
                     <input type="number" min="0" step="1" size="10" name="support_credit"
                         value="<?php echo (int) $info['support_credit']; ?>">
                     <?php echo __('Total support tickets allowed for this organization (0 = unlimited)'); ?>
-                    <br/><span class="error"><?php echo $errors['support_credit']; ?></span>
                 </td>
             </tr>
             <tr>

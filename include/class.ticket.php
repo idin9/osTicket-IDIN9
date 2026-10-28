@@ -3572,17 +3572,22 @@ implements RestrictedAccess, Threadable, Searchable {
         }
     }
 
-    // Print ticket... export the ticket thread as PDF.
-    function pdfExport($psize='Letter', $notes=false, $events=false) {
+    static function resolvePaperSize($psize='Letter') {
         global $thisstaff;
 
+        if (is_string($psize))
+            return $psize;
+        if (!empty($_SESSION['PAPER_SIZE']))
+            return $_SESSION['PAPER_SIZE'];
+        if ($thisstaff && ($size = $thisstaff->getDefaultPaperSize()))
+            return $size;
+        return 'Letter';
+    }
+
+    // Print ticket... export the ticket thread as PDF.
+    function pdfExport($psize='Letter', $notes=false, $events=false) {
         require_once(INCLUDE_DIR.'class.pdf.php');
-        if (!is_string($psize)) {
-            if ($_SESSION['PAPER_SIZE'])
-                $psize = $_SESSION['PAPER_SIZE'];
-            elseif (!$thisstaff || !($psize = $thisstaff->getDefaultPaperSize()))
-                $psize = 'Letter';
-        }
+        $psize = self::resolvePaperSize($psize);
 
         $pdf = new Ticket2PDF($this, $psize, $notes, $events);
         $name = 'Ticket-'.$this->getNumber().'.pdf';
@@ -3594,17 +3599,10 @@ implements RestrictedAccess, Threadable, Searchable {
 
     // On-site support Job Report as PDF (pre-filled from the ticket)
     function jobReportExport($psize='Letter') {
-        global $thisstaff;
-
         require_once(INCLUDE_DIR.'class.pdf.php');
-        if (!is_string($psize)) {
-            if ($_SESSION['PAPER_SIZE'])
-                $psize = $_SESSION['PAPER_SIZE'];
-            elseif (!$thisstaff || !($psize = $thisstaff->getDefaultPaperSize()))
-                $psize = 'Letter';
-        }
+        $psize = self::resolvePaperSize($psize);
 
-        $pdf = new JobReport2PDF($this, $psize);
+        $pdf = new Ticket2PDF($this, $psize, false, false, 'ticket-jobreport');
         $name = 'Job-Report-'.$this->getNumber().'.pdf';
         Http::download($name, 'application/pdf', $pdf->output($name, 'S'));
         $_SESSION['PAPER_SIZE'] = $psize;

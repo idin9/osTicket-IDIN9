@@ -69,13 +69,13 @@ class Ticket2PDF extends mPDFWithLocalImages
 	var $pageOffset = 0;
 
     var $ticket = null;
+    var $tmpl = 'ticket-print';
 
-	function __construct($ticket, $psize='Letter', $notes=false, $events=false) {
-        global $thisstaff;
-
+	function __construct($ticket, $psize='Letter', $notes=false, $events=false, $tmpl='ticket-print') {
         $this->ticket = $ticket;
         $this->includenotes = $notes;
         $this->includeevents = $events;
+        $this->tmpl = $tmpl;
 
         parent::__construct(['mode' => 'utf-8', 'format' => $psize, 'tempDir'=>sys_get_temp_dir(), 'autoLangToFont' => true, 'autoScriptToLang' => true]);
 
@@ -92,16 +92,17 @@ class Ticket2PDF extends mPDFWithLocalImages
         if(!($ticket=$this->getTicket()))
             return;
 
-        ob_start();
         if ($thisstaff)
-            include STAFFINC_DIR.'templates/ticket-print.tmpl.php';
+            $src = STAFFINC_DIR.'templates/'.$this->tmpl.'.tmpl.php';
         elseif ($thisclient)
-            include CLIENTINC_DIR.'templates/ticket-print.tmpl.php';
+            $src = CLIENTINC_DIR.'templates/'.$this->tmpl.'.tmpl.php';
         else
             return;
+
+        ob_start();
+        include $src;
         $html = ob_get_clean();
 
-        $this->autoScriptToLang = true;
         $this->WriteHtml($html, 0, true, true);
     }
 }
@@ -134,36 +135,6 @@ class Task2PDF extends mPDFWithLocalImages {
         $this->autoScriptToLang = true;
         $this->WriteHtml($html, 0, true, true);
 
-    }
-}
-
-// Job Report (on-site support activity report)
-class JobReport2PDF extends mPDFWithLocalImages {
-
-    var $ticket = null;
-
-    function __construct($ticket, $psize='Letter') {
-
-        $this->ticket = $ticket;
-
-        parent::__construct(['mode' => 'utf-8', 'format' => $psize,
-            'tempDir' => sys_get_temp_dir(), 'autoLangToFont' => true,
-            'autoScriptToLang' => true]);
-        $this->_print();
-    }
-
-    function _print() {
-        global $thisstaff, $cfg, $ost;
-
-        if (!($ticket = $this->ticket) || !$thisstaff)
-            return;
-
-        ob_start();
-        include STAFFINC_DIR.'templates/ticket-jobreport.tmpl.php';
-        $html = ob_get_clean();
-
-        $this->autoScriptToLang = true;
-        $this->WriteHtml($html, 0, true, true);
     }
 }
 
