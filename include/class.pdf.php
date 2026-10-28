@@ -103,7 +103,20 @@ class Ticket2PDF extends mPDFWithLocalImages
         $this->includeevents = $events;
         $this->tmpl = $tmpl;
 
-        parent::__construct(['mode' => 'utf-8', 'format' => $psize, 'tempDir'=>sys_get_temp_dir(), 'autoLangToFont' => true, 'autoScriptToLang' => true]);
+        // TH Sarabun New (Thai house font) registered on top of the mPDF defaults
+        $fontData = (new \Mpdf\Config\FontVariables())->getDefaults()['fontdata'];
+        $fontData['sarabunnew'] = [
+            'R' => 'THSarabunNew.ttf',
+            'B' => 'THSarabunNew-Bold.ttf',
+            'I' => 'THSarabunNew-Italic.ttf',
+            'BI' => 'THSarabunNew-BoldItalic.ttf',
+            'useOTL' => 0xFF,
+        ];
+        // The Job Report renders Thai + Latin with TH Sarabun New, so mPDF's
+        // script->lang->font switching (which forces Garuda for Thai) is off there.
+        $autoFont = ($this->tmpl != 'ticket-jobreport');
+
+        parent::__construct(['mode' => 'utf-8', 'format' => $psize, 'tempDir'=>sys_get_temp_dir(), 'autoLangToFont' => $autoFont, 'autoScriptToLang' => $autoFont, 'fontdata' => $fontData]);
 
         $this->_print();
 	}

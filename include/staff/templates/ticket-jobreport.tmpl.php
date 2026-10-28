@@ -6,6 +6,10 @@ $org = $user ? $user->getOrganization() : null;
 <html>
 <head>
     <style type="text/css">
+html, body {
+    font-family: sarabunnew;
+    font-size: 14pt;
+}
 @page {
     header: html_def;
     footer: html_def;
@@ -20,10 +24,10 @@ $org = $user ? $user->getOrganization() : null;
     height: auto;
     margin: 0;
 }
-h1 { font-size: 20pt; margin: 0 0 1mm; }
+h1 { font-size: 22pt; margin: 0 0 1mm; }
 h2 {
-    font-size: 13pt;
-    margin: 7mm 0 2mm;
+    font-size: 16pt;
+    margin: 5mm 0 1.5mm;
     border-bottom: 0.3mm solid #333;
     padding-bottom: 1mm;
 }
@@ -39,13 +43,13 @@ table.meta-data td {
 table.meta-data th { width: 25%; background: #f0f0f0; font-weight: bold; }
 .workbox {
     border: 0.2mm solid #999;
-    min-height: 55mm;
+    min-height: 42mm;
     padding: 3mm;
 }
-table.sign { width: 100%; margin-top: 10mm; border-collapse: collapse; }
+table.sign { width: 100%; margin-top: 6mm; border-collapse: collapse; }
 table.sign td {
     width: 50%;
-    padding: 16mm 4mm 2mm;
+    padding: 11mm 4mm 2mm;
     border-bottom: 0.2mm solid #333;
     text-align: center;
 }
