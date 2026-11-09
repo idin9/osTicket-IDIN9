@@ -1,3 +1,23 @@
+osTicket v1.18.4.29 — Feature
+===========================================
+
+### Organization Support Credits
+* The ticket's **Organization** row now shows the credit ratio instead of the
+  plain ticket count: `(47/100)`, or `(93/0)` when the credit is unlimited (0).
+  The separate **Support Credit** row was dropped since it repeated the same
+  numbers, and the organization page now prints `used/0` rather than
+  "Unlimited".
+* Organizations at or over their credit cap no longer open new tickets. A
+  client portal or email submission from an org member is still accepted, then
+  immediately closed with a private note and one email telling the requester
+  that the organization has reached its ticket limit and should contact sales
+  (plus the org's sales rep address when one is configured). The bounced
+  ticket is marked with the spare `FLAG_LIMIT_BOUNCED` ticket flag, so
+  replying to it cannot reopen it.
+* Staff-created tickets bypass the cap, deleting a ticket returns its credit,
+  and a credit of 0 continues to mean unlimited.
+
+
 osTicket v1.18.4.28 — Bug Fix
 ===========================================
 
