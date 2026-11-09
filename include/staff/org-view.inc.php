@@ -60,10 +60,8 @@ if(!defined('OSTSCPINC') || !$thisstaff || !is_object($org)) die('Invalid path')
                 <tr>
                     <th><?php echo __('Support Credit'); ?>:</th>
                     <td><?php
-                        if ($credit = $org->getSupportCreditUsage())
-                            echo sprintf('%d/%d', $credit['used'], $credit['total']);
-                        else
-                            echo __('Unlimited');
+                        $credit = $org->getSupportCreditUsage();
+                        echo sprintf('%d/%d', $credit['used'], $credit['total']);
                     ?>&nbsp;</td>
                 </tr>
             </table>

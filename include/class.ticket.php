@@ -122,6 +122,7 @@ implements RestrictedAccess, Threadable, Searchable {
     const FLAG_SEPARATE_THREADS    = 0x0002;
     const FLAG_LINKED              = 0x0008;
     const FLAG_PARENT              = 0x0010;
+    const FLAG_LIMIT_BOUNCED       = 0x0020;
 
     static protected $perms = array(
             self::PERM_CREATE => array(
@@ -1898,7 +1899,8 @@ implements RestrictedAccess, Threadable, Searchable {
         // We're also checking autorespond flag because we don't want to
         // reopen closed tickets on auto-reply from end user. This is not to
         // confused with autorespond on new message setting
-        if ($reopen && $this->isClosed() && $this->isReopenable())
+        if ($reopen && $this->isClosed() && $this->isReopenable()
+                && !($this->hasFlag(self::FLAG_LIMIT_BOUNCED)))
             $this->reopen();
 
         if (!$autorespond)
@@ -4370,6 +4372,15 @@ implements RestrictedAccess, Threadable, Searchable {
         $ipaddress = $vars['ip'] ?: $_SERVER['REMOTE_ADDR'];
         $source = $source ?: 'Web';
 
+        // Support credit gate: an org at or over its credit cap (0 =
+        // unlimited) has this request created and immediately closed
+        // instead of opened. Staff-originated tickets are exempt.
+        $bounce = (strcasecmp($origin, 'staff')
+                && $org
+                && ($credit = $org->getSupportCreditUsage())
+                && $credit['total'] > 0
+                && $credit['used'] >= $credit['total']);
+
         //We are ready son...hold on to the rails.
         $number = $topic ? $topic->getNewTicketNumber() : $cfg->getNewTicketNumber();
         $ticket = new static(array(
@@ -4566,6 +4577,52 @@ implements RestrictedAccess, Threadable, Searchable {
                     !strcasecmp($origin, 'staff'))) {
             // Tickets _must_ have a status. Forceably set one here
             $ticket->setStatusId($cfg->getDefaultTicketStatusId());
+        }
+
+        // Over-quota org: flag, close and notify instead of opening.
+        // ponytail: bounce records inflate used until deleted; exclude
+        // FLAG_LIMIT_BOUNCED from the count when that matters
+        if ($bounce) {
+            $autorespond = $alertstaff = false;
+            $ticket->setFlag(self::FLAG_LIMIT_BOUNCED, true);
+
+            $closedStatus = null;
+            foreach (TicketStatusList::getStatuses(
+                        array('states' => array('closed'))) as $s) {
+                if (!strcasecmp($s->getName(), 'Closed')) {
+                    $closedStatus = $s;
+                    break;
+                }
+                if (!$closedStatus)
+                    $closedStatus = $s;
+            }
+            if ($closedStatus)
+                $ticket->setStatus($closedStatus, '', $errors, false, true);
+
+            $notice = __('Your organization has reached its ticket limit. Please contact sales to purchase more credits.');
+            if (($rep = $org->getSalesRepEmail()))
+                $notice .= '<br/><br/>'
+                    . sprintf(__('Sales representative: %s'), Format::htmlchars($rep));
+
+            $ticket->logNote(__('Ticket credits limit reached'), $notice,
+                'SYSTEM', false);
+
+            if (($email = $cfg->getDefaultEmail())) {
+                $options = array();
+                if (($message instanceof ThreadEntry)
+                        && $message->getEmailMessageId()) {
+                    $options += array(
+                        'inreplyto' => $message->getEmailMessageId(),
+                        'references' => $message->getEmailReferences(),
+                        'thread' => $message,
+                    );
+                }
+                else
+                    $options += array('thread' => $ticket->getThread());
+
+                $email->sendAutoReply($ticket->getOwner(),
+                    __('Ticket credits limit reached'), $notice, null, $options);
+            }
         }
 
         // Only do assignment if the ticket is in an open state

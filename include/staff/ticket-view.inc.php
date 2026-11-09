@@ -447,16 +447,19 @@ if($ticket->isOverdue())
                         <span id="user-<?php echo $ticket->getOwnerId(); ?>-email"><?php echo $ticket->getEmail(); ?></span>
                     </td>
                 </tr>
-<?php   if ($user->getOrganization()) { ?>
+<?php   if ($org = $user->getOrganization()) { ?>
                 <tr>
                     <th><?php echo __('Organization'); ?>:</th>
                     <td><i class="icon-building"></i>
-                    <?php echo Format::htmlchars($user->getOrganization()->getName()); ?>
+                    <?php echo Format::htmlchars($org->getName()); ?>
                         <a href="tickets.php?<?php echo Http::build_query(array(
                             'status'=>'open', 'a'=>'search', 'orgid'=> $user->getOrgId()
                         )); ?>" title="<?php echo __('Related Tickets'); ?>"
                         data-dropdown="#action-dropdown-org-stats">
-                        (<b><?php echo $user->getNumOrganizationTickets(); ?></b>)
+                        (<b><?php
+                            $credit = $org->getSupportCreditUsage();
+                            echo sprintf('%d/%d', $credit['used'], $credit['total']);
+                        ?></b>)
                         </a>
                             <div id="action-dropdown-org-stats" class="action-dropdown anchor-right">
                                 <ul>
@@ -486,15 +489,6 @@ if($ticket->isOverdue())
                             </div>
                         </td>
                     </tr>
-<?php   if (($org = $user->getOrganization()) && ($credit = $org->getSupportCreditUsage())) { ?>
-                <tr>
-                    <th><?php echo __('Support Credit'); ?>:</th>
-                    <td><i class="icon-list-alt"></i>
-                        <b><?php echo sprintf('%d/%d', $credit['used'], $credit['total']); ?></b>
-                        <?php echo __('support tickets used'); ?>
-                    </td>
-                </tr>
-<?php   } # end credit ?>
 <?php   } # end if (user->org) ?>
                 <tr>
                   <th><?php echo __('Source'); ?>:</th>

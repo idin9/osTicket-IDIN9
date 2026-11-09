@@ -166,16 +166,14 @@ class OrganizationModel extends VerySimpleModel {
         $this->set('extra', $extra ? JsonDataEncoder::encode($extra) : null);
     }
 
-    // ['used' => n, 'total' => m] or null when no credit is configured
+    // ['used' => n, 'total' => m]; total 0 = unlimited
     function getSupportCreditUsage() {
-        if (!($total = $this->getSupportCredit()))
-            return null;
         // Total tickets ever opened for this organization
         require_once(INCLUDE_DIR.'class.ticket.php');
         $used = Ticket::objects()
             ->filter(array('user__org_id' => $this->getId()))
             ->count();
-        return array('used' => $used, 'total' => $total);
+        return array('used' => $used, 'total' => $this->getSupportCredit());
     }
 
     function autoFlagChanged($flag, $var) {
