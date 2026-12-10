@@ -109,8 +109,9 @@ implements AuthenticatedUser, EmailContact, TemplateVariable, Searchable {
 
     function updateConfig($vars) {
         $config = $this->getConfigObj();
-        $config->updateAll($vars);
+        $saved = $config->updateAll($vars);
         $this->_config = null;
+        return $saved;
     }
 
     function __toString() {
@@ -817,7 +818,9 @@ implements AuthenticatedUser, EmailContact, TemplateVariable, Searchable {
 
     //Staff profile update...unfortunately we have to separate it from admin update to avoid potential issues
     function updateProfile($vars, &$errors) {
-        global $cfg;
+        global $cfg, $thisstaff;
+
+        $previous2fa = $this->get2FABackendId();
 
         $vars['firstname']=Format::striptags($vars['firstname']);
         $vars['lastname']=Format::striptags($vars['lastname']);
@@ -901,7 +904,15 @@ implements AuthenticatedUser, EmailContact, TemplateVariable, Searchable {
                     'modern_ui' => (isset($vars['modern_ui']) && $vars['modern_ui'] == 'modern') ? 'modern' : ((isset($vars['modern_ui']) && $vars['modern_ui'] == 'classic') ? 'classic' : ''),
                     )
                 );
-        $this->_config = $_config->getInfo();
+        // Reload persisted settings; a failed config write must not be
+        // mistaken for a completed factor change.
+        $this->_config = null;
+
+        if (strcmp((string) $previous2fa,
+                (string) $this->get2FABackendId())) {
+            // Changing the active factor must invalidate other sessions.
+            Signal::send('auth.clean', $this, $thisstaff);
+        }
 
         return $this->save();
     }

@@ -455,6 +455,9 @@ implements TemplateVariable, Searchable {
 
     function update($vars, &$errors) {
         $valid = true;
+        $isEditable = function($f) {
+            return $f->isVisibleToStaff() && $f->isEditableToStaff();
+        };
         $forms = $this->getForms($vars);
         foreach ($forms as $entry) {
             if (!$entry->isValid())
@@ -475,6 +478,8 @@ implements TemplateVariable, Searchable {
         foreach ($this->getDynamicData() as $entry) {
             $fields = $entry->getFields();
             foreach ($fields as $field) {
+                if (!$isEditable($field))
+                    continue;
                 $changes = $field->getChanges();
                 if ((is_array($changes) && $changes[0]) || $changes && !is_array($changes)) {
                     $type = array('type' => 'edited', 'key' => $field->getLabel());
@@ -483,6 +488,7 @@ implements TemplateVariable, Searchable {
             }
             if ($entry->getDynamicForm()->get('type') == 'O'
                && ($name = $entry->getField('name'))
+               && $isEditable($name)
             ) {
                 if ($this->name != $name->getClean()) {
                     $type = array('type' => 'edited', 'key' => 'Name');
@@ -492,7 +498,7 @@ implements TemplateVariable, Searchable {
                 $this->save();
             }
             $entry->setSource($vars);
-            if ($entry->save())
+            if ($entry->saveAnswers($isEditable))
                 $this->updated = SqlFunction::NOW();
         }
 
