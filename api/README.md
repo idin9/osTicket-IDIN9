@@ -1,4 +1,4 @@
-# osTicket API Usage (v1.18.4.02)
+# osTicket API Usage (v1.18.5.2)
 
 ## Authentication
 
@@ -352,6 +352,150 @@ Merges one or more duplicate tickets into the specified target ticket. The targe
 200
 202407-0043
 ```
+
+---
+
+### 8. Monitoring Metrics (Prometheus)
+
+```
+GET /api/metrics
+```
+
+Returns all monitoring metrics in the [Prometheus text exposition format](https://prometheus.io/docs/instrumenting/exposition_formats/). Scrape it with Prometheus, Grafana Agent, VictoriaMetrics or any compatible scraper. Requires `can_read_tickets` on the API key. Responses are never cached.
+
+**Request headers:**
+```
+X-API-Key: <key>
+```
+
+**Example response:**
+```
+# HELP osticket_info osTicket build information
+# TYPE osticket_info gauge
+osticket_info{version="1.18.5.2"} 1
+# HELP osticket_tickets Number of tickets grouped by status state
+# TYPE osticket_tickets gauge
+osticket_tickets{state="open"} 12
+osticket_tickets{state="pending"} 5
+osticket_tickets{state="resolved"} 30
+osticket_tickets{state="closed"} 1200
+# HELP osticket_tickets_created_total Total number of tickets ever created
+# TYPE osticket_tickets_created_total counter
+osticket_tickets_created_total 1247
+# HELP osticket_tickets_opened Number of tickets created within a rolling window
+# TYPE osticket_tickets_opened gauge
+osticket_tickets_opened{window="today"} 4
+osticket_tickets_opened{window="24h"} 9
+osticket_tickets_opened{window="7d"} 43
+# HELP osticket_tickets_in_progress Tickets in the active work queue (status state "open")
+# TYPE osticket_tickets_in_progress gauge
+osticket_tickets_in_progress 12
+# HELP osticket_tickets_due_in_7_days Active tickets due within the next 7 days
+# TYPE osticket_tickets_due_in_7_days gauge
+osticket_tickets_due_in_7_days 7
+# HELP osticket_tickets_overdue Active tickets whose due date has already passed
+# TYPE osticket_tickets_overdue gauge
+osticket_tickets_overdue 3
+```
+
+| Metric | Type | Description |
+|---|---|---|
+| `osticket_info` | gauge | Build info (`version` label) |
+| `osticket_tickets` | gauge | Ticket count per status `state` (`open`, `pending`, `resolved`, `closed`) |
+| `osticket_tickets_created_total` | counter | Total tickets ever created |
+| `osticket_tickets_opened` | gauge | Tickets created in window `today` / `24h` / `7d` |
+| `osticket_tickets_active` | gauge | Tickets neither resolved nor closed |
+| `osticket_tickets_in_progress` | gauge | Work queue (status state `open`) |
+| `osticket_tickets_unassigned` | gauge | Active tickets with no agent and no team |
+| `osticket_tickets_due_in_7_days` | gauge | Active tickets due within the next 7 days |
+| `osticket_tickets_overdue` | gauge | Active tickets past their due date |
+| `osticket_tickets_overdue_flagged` | gauge | Active tickets flagged `isoverdue` by osTicket |
+| `osticket_tickets_without_due_date` | gauge | Active tickets with no due date |
+| `osticket_tickets_resolved` / `_closed` | gauge | Tickets in a resolved / closed status |
+| `osticket_scrape_timestamp_seconds` | gauge | Unix time the metrics were collected at |
+
+Due dates use `COALESCE(duedate, est_duedate)` — the effective due date osTicket itself uses.
+
+---
+
+### 9. Monitoring Snapshot (JSON)
+
+```
+GET /api/metrics.json
+```
+
+Returns the same metrics as a JSON snapshot plus a daily series and an optional ticket list — designed for the [Grafana Infinity](https://grafana.com/docs/plugins/yesoreyeram-infinity-datasource/latest/) data source (stat panels, tables, time series with auto refresh). Requires `can_read_tickets`.
+
+**Query parameters:**
+
+| Param | Default | Description |
+|---|---|---|
+| `days` | `30` | Length of the `opened_per_day` series (1–90) |
+| `limit` | `200` | Max rows in the ticket list (0–1000) |
+| `list` | `in_progress` | `in_progress` (state `open`), `all_open` (not resolved/closed), or `none` |
+
+**Example request:**
+```
+GET /api/metrics.json?days=30&list=in_progress
+X-API-Key: <key>
+```
+
+**Example response (abridged):**
+```json
+{
+    "generated_at": "2026-12-10 15:00:00",
+    "version": "1.18.5.2",
+    "metrics": {
+        "tickets_opened_total": 1247,
+        "tickets_opened_today": 4,
+        "tickets_opened_24h": 9,
+        "tickets_opened_7d": 43,
+        "tickets_open": 12,
+        "tickets_pending": 5,
+        "tickets_resolved": 30,
+        "tickets_closed": 1200,
+        "tickets_active": 17,
+        "tickets_in_progress": 12,
+        "tickets_unassigned": 6,
+        "tickets_due_in_7_days": 7,
+        "tickets_overdue": 3,
+        "tickets_overdue_flagged": 2,
+        "tickets_without_due_date": 4,
+        "tickets_by_state": { "open": 12, "pending": 5, "resolved": 30, "closed": 1200 }
+    },
+    "opened_per_day": [
+        { "date": "2026-11-11", "count": 0 },
+        { "date": "2026-11-12", "count": 6 },
+        { "date": "2026-12-10", "count": 4 }
+    ],
+    "tickets": [
+        {
+            "number": "OST-1001",
+            "subject": "Can't log in",
+            "status": "Open",
+            "state": "open",
+            "priority": "High",
+            "assignee": null,
+            "assigned": false,
+            "department": "Support",
+            "overdue": true,
+            "unanswered": true,
+            "due_date": "2026-12-08 09:00:00",
+            "created": "2026-12-01 09:00:00",
+            "updated": "2026-12-09 10:00:00",
+            "url": "https://help.example.com/scp/tickets.php?id=42"
+        }
+    ],
+    "days": 30,
+    "list": "in_progress"
+}
+```
+
+`opened_per_day` is zero-filled so Grafana can plot a continuous series. `tickets` is empty when `list=none`.
+
+**Authentication:** both endpoints accept `X-API-Key: <key>`, `Authorization: Bearer <key>`, or HTTP Basic with the API key as the username (`curl -u <key>:`).
+
+See [`docs/monitoring/GRAFANA.md`](../docs/monitoring/GRAFANA.md) for the full Grafana setup guide and a ready-made dashboard.
 
 ---
 

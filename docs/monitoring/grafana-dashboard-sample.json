@@ -1,0 +1,946 @@
+{
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "editable": true,
+  "graphTooltip": 1,
+  "links": [],
+  "panels": [
+    {
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "${infinity}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 0,
+        "y": 0
+      },
+      "id": 1,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "targets": [
+        {
+          "columns": [
+            {
+              "selector": "tickets_opened_today",
+              "text": "Opened today",
+              "type": "number"
+            }
+          ],
+          "format": "table",
+          "json_options": {
+            "root_is_not_array": true
+          },
+          "parser": "simple",
+          "refId": "A",
+          "root_selector": "metrics",
+          "source": "url",
+          "type": "json",
+          "url": "${base_url}/api/metrics.json?list=none&days=1",
+          "url_options": {
+            "method": "GET"
+          }
+        }
+      ],
+      "title": "Opened today",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "${infinity}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 50
+              },
+              {
+                "color": "red",
+                "value": 100
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 4,
+        "y": 0
+      },
+      "id": 2,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "targets": [
+        {
+          "columns": [
+            {
+              "selector": "tickets_opened_7d",
+              "text": "Opened (7 days)",
+              "type": "number"
+            }
+          ],
+          "format": "table",
+          "json_options": {
+            "root_is_not_array": true
+          },
+          "parser": "simple",
+          "refId": "A",
+          "root_selector": "metrics",
+          "source": "url",
+          "type": "json",
+          "url": "${base_url}/api/metrics.json?list=none&days=1",
+          "url_options": {
+            "method": "GET"
+          }
+        }
+      ],
+      "title": "Opened (last 7 days)",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "${infinity}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 1
+              },
+              {
+                "color": "red",
+                "value": 10
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 8,
+        "y": 0
+      },
+      "id": 3,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "targets": [
+        {
+          "columns": [
+            {
+              "selector": "tickets_due_in_7_days",
+              "text": "Due in 7 days",
+              "type": "number"
+            }
+          ],
+          "format": "table",
+          "json_options": {
+            "root_is_not_array": true
+          },
+          "parser": "simple",
+          "refId": "A",
+          "root_selector": "metrics",
+          "source": "url",
+          "type": "json",
+          "url": "${base_url}/api/metrics.json?list=none&days=1",
+          "url_options": {
+            "method": "GET"
+          }
+        }
+      ],
+      "title": "Due in 7 days",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "${infinity}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 1
+              },
+              {
+                "color": "red",
+                "value": 5
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 12,
+        "y": 0
+      },
+      "id": 4,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "targets": [
+        {
+          "columns": [
+            {
+              "selector": "tickets_overdue",
+              "text": "Overdue",
+              "type": "number"
+            }
+          ],
+          "format": "table",
+          "json_options": {
+            "root_is_not_array": true
+          },
+          "parser": "simple",
+          "refId": "A",
+          "root_selector": "metrics",
+          "source": "url",
+          "type": "json",
+          "url": "${base_url}/api/metrics.json?list=none&days=1",
+          "url_options": {
+            "method": "GET"
+          }
+        }
+      ],
+      "title": "Overdue",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "${infinity}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 25
+              },
+              {
+                "color": "red",
+                "value": 50
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 16,
+        "y": 0
+      },
+      "id": 5,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "targets": [
+        {
+          "columns": [
+            {
+              "selector": "tickets_in_progress",
+              "text": "In progress",
+              "type": "number"
+            }
+          ],
+          "format": "table",
+          "json_options": {
+            "root_is_not_array": true
+          },
+          "parser": "simple",
+          "refId": "A",
+          "root_selector": "metrics",
+          "source": "url",
+          "type": "json",
+          "url": "${base_url}/api/metrics.json?list=none&days=1",
+          "url_options": {
+            "method": "GET"
+          }
+        }
+      ],
+      "title": "In progress",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "${infinity}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 1
+              },
+              {
+                "color": "red",
+                "value": 10
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 20,
+        "y": 0
+      },
+      "id": 6,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "targets": [
+        {
+          "columns": [
+            {
+              "selector": "tickets_unassigned",
+              "text": "Unassigned",
+              "type": "number"
+            }
+          ],
+          "format": "table",
+          "json_options": {
+            "root_is_not_array": true
+          },
+          "parser": "simple",
+          "refId": "A",
+          "root_selector": "metrics",
+          "source": "url",
+          "type": "json",
+          "url": "${base_url}/api/metrics.json?list=none&days=1",
+          "url_options": {
+            "method": "GET"
+          }
+        }
+      ],
+      "title": "Unassigned",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "${infinity}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "bars",
+            "fillOpacity": 35,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 4
+      },
+      "id": 7,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "columns": [
+            {
+              "selector": "date",
+              "text": "Time",
+              "timestampFormat": "YYYY-MM-DD",
+              "type": "timestamp"
+            },
+            {
+              "selector": "count",
+              "text": "Tickets opened",
+              "type": "number"
+            }
+          ],
+          "format": "timeseries",
+          "parser": "simple",
+          "refId": "A",
+          "root_selector": "opened_per_day",
+          "source": "url",
+          "type": "json",
+          "url": "${base_url}/api/metrics.json?days=30&list=none",
+          "url_options": {
+            "method": "GET"
+          }
+        }
+      ],
+      "title": "Tickets opened per day (30 days)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "${infinity}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 4
+      },
+      "id": 8,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "right",
+          "showLegend": true
+        },
+        "pieType": "donut",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "columns": [
+            {
+              "selector": "tickets_open",
+              "text": "Open",
+              "type": "number"
+            },
+            {
+              "selector": "tickets_pending",
+              "text": "Pending",
+              "type": "number"
+            },
+            {
+              "selector": "tickets_resolved",
+              "text": "Resolved",
+              "type": "number"
+            },
+            {
+              "selector": "tickets_closed",
+              "text": "Closed",
+              "type": "number"
+            }
+          ],
+          "format": "table",
+          "json_options": {
+            "root_is_not_array": true
+          },
+          "parser": "simple",
+          "refId": "A",
+          "root_selector": "metrics",
+          "source": "url",
+          "type": "json",
+          "url": "${base_url}/api/metrics.json?list=none&days=1",
+          "url_options": {
+            "method": "GET"
+          }
+        }
+      ],
+      "title": "Tickets by status",
+      "transformations": [
+        {
+          "id": "seriesToRows",
+          "options": {}
+        }
+      ],
+      "type": "piechart"
+    },
+    {
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "${infinity}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false
+          },
+          "mappings": [
+            {
+              "options": {
+                "false": {
+                  "color": "text",
+                  "text": "No"
+                },
+                "true": {
+                  "color": "red",
+                  "text": "Yes"
+                }
+              },
+              "type": "value"
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "URL"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "targetBlank": true,
+                    "title": "Open in osTicket",
+                    "url": "${__value.raw}"
+                  }
+                ]
+              },
+              {
+                "id": "custom.width",
+                "value": 90
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Subject"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 280
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Overdue"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "mode": "basic",
+                  "type": "color-text"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 24,
+        "x": 0,
+        "y": 12
+      },
+      "id": 9,
+      "options": {
+        "cellHeight": "sm",
+        "footer": {
+          "countRows": false,
+          "fields": "",
+          "reducer": [
+            "sum"
+          ],
+          "show": false
+        },
+        "showHeader": true,
+        "sortBy": []
+      },
+      "targets": [
+        {
+          "columns": [
+            {
+              "selector": "number",
+              "text": "Ticket",
+              "type": "string"
+            },
+            {
+              "selector": "subject",
+              "text": "Subject",
+              "type": "string"
+            },
+            {
+              "selector": "status",
+              "text": "Status",
+              "type": "string"
+            },
+            {
+              "selector": "priority",
+              "text": "Priority",
+              "type": "string"
+            },
+            {
+              "selector": "assignee",
+              "text": "Assignee",
+              "type": "string"
+            },
+            {
+              "selector": "department",
+              "text": "Department",
+              "type": "string"
+            },
+            {
+              "selector": "due_date",
+              "text": "Due",
+              "timestampFormat": "YYYY-MM-DD HH:mm:ss",
+              "type": "timestamp"
+            },
+            {
+              "selector": "overdue",
+              "text": "Overdue",
+              "type": "boolean"
+            },
+            {
+              "selector": "created",
+              "text": "Created",
+              "timestampFormat": "YYYY-MM-DD HH:mm:ss",
+              "type": "timestamp"
+            },
+            {
+              "selector": "updated",
+              "text": "Updated",
+              "timestampFormat": "YYYY-MM-DD HH:mm:ss",
+              "type": "timestamp"
+            },
+            {
+              "selector": "url",
+              "text": "URL",
+              "type": "string"
+            }
+          ],
+          "format": "table",
+          "parser": "simple",
+          "refId": "A",
+          "root_selector": "tickets",
+          "source": "url",
+          "type": "json",
+          "url": "${base_url}/api/metrics.json?list=in_progress&limit=200",
+          "url_options": {
+            "method": "GET"
+          }
+        }
+      ],
+      "title": "Tickets in progress",
+      "type": "table"
+    }
+  ],
+  "refresh": "30s",
+  "schemaVersion": 39,
+  "tags": [
+    "osticket",
+    "monitoring"
+  ],
+  "templating": {
+    "list": [
+      {
+        "current": {},
+        "hide": 0,
+        "includeAll": false,
+        "label": "Infinity",
+        "multi": false,
+        "name": "infinity",
+        "options": [],
+        "query": "yesoreyeram-infinity-datasource",
+        "refresh": 1,
+        "regex": "",
+        "skipUrlSync": false,
+        "type": "datasource"
+      },
+      {
+        "current": {
+          "text": "https://help.example.com",
+          "value": "https://help.example.com"
+        },
+        "description": "Base URL of the osTicket installation, without a trailing slash",
+        "hide": 2,
+        "label": "osTicket URL",
+        "name": "base_url",
+        "options": [
+          {
+            "selected": true,
+            "text": "https://help.example.com",
+            "value": "https://help.example.com"
+          }
+        ],
+        "query": "https://help.example.com",
+        "skipUrlSync": false,
+        "type": "constant"
+      }
+    ]
+  },
+  "time": {
+    "from": "now-7d",
+    "to": "now"
+  },
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "osTicket Monitoring",
+  "uid": "osticket-monitoring"
+}

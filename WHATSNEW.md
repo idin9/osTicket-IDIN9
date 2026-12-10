@@ -164,6 +164,49 @@ osTicket v1.18.5
 * fix(auth): rotate session and CSRF state at login (d8d72a7)
 
 
+osTicket v1.18.5.2 — Monitoring API for Grafana
+=================================================
+
+### Additions
+* New read-only monitoring endpoints for Grafana, Prometheus and other
+  monitoring systems (requires an API key with **Can Read Tickets**):
+  * `GET /api/metrics` — Prometheus text exposition format for scraping
+    (state counts, opened totals and rolling windows, due in 7 days,
+    overdue, in progress, unassigned, scrape timestamp).
+  * `GET /api/metrics.json` — JSON snapshot for the Grafana Infinity data
+    source: the same metrics plus a zero-filled `opened_per_day` series
+    and an in-progress ticket list (number, subject, status, priority,
+    assignee, department, due date, overdue, link). Query params:
+    `days` (1–90), `limit` (0–1000), `list` (`in_progress`|`all_open`|`none`).
+* Both endpoints accept `X-API-Key`, `Authorization: Bearer` and HTTP
+  Basic (username = API key) authentication.
+* Documentation and a ready-made dashboard:
+  `docs/monitoring/GRAFANA.md`, `docs/monitoring/grafana-dashboard-sample.json`,
+  plus endpoint reference in `api/README.md`.
+
+### Fixes
+* Repair the orphaned DB patch chain so the `can_read_tickets` migration
+  (`include/upgrader/streams/core/f6fd07ef-ff001100.patch.sql`) can
+  actually run: the file was named `ff001100-f8856d56.patch.sql`, which
+  the migrater could never match from `core.sig`, so the column was never
+  added to existing installations. `core.sig` now points at the patch's
+  `@signature`.
+
+* Bumped MAJOR_VERSION to 1.18.5.2.
+
+
+osTicket v1.18.5.1 — Merge upstream osTicket v1.18.5
+====================================================
+
+### Changes
+* Merged `upstream/develop` (tag `v1.18.5`) into this fork's `develop`
+  branch. Conflicts in `WHATSNEW.md` and `js/redactor-osticket.js` were
+  resolved in favour of upstream's new draft-upload design while keeping
+  the fork's customizations (ticket/KB API endpoints, `can_read_tickets`,
+  modern theme, S3 plugin, `imageData` CSRF fix).
+* Bumped MAJOR_VERSION to 1.18.5.1.
+
+
 osTicket v1.18.4.20 — Bug Fix
 ===========================================
 

@@ -24,6 +24,9 @@ $dispatcher = patterns('',
         url_post("^/tickets/(?P<id>[A-Za-z0-9\-]+)/reply\.(?P<format>xml|json)$", array('api.tickets.php:TicketApiController','postReply')),
         url_post("^/tickets/(?P<id>[A-Za-z0-9\-]+)/note\.(?P<format>xml|json)$", array('api.tickets.php:TicketApiController','postNote')),
         url_post("^/tickets/(?P<id>[A-Za-z0-9\-]+)/merge\.(?P<format>xml|json)$", array('api.tickets.php:TicketApiController','postMerge')),
+        // Monitoring / metrics endpoints (Grafana, Prometheus, ...)
+        url_get("^/metrics$", array('api.monitoring.php:MonitoringApiController','prometheus')),
+        url_get("^/metrics\.json$", array('api.monitoring.php:MonitoringApiController','snapshot')),
         url('^/tasks/', patterns('',
                 url_post("^cron$", array('api.cron.php:CronApiController', 'execute'))
          )),
