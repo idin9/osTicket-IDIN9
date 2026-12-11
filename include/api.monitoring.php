@@ -96,7 +96,8 @@ class MonitoringApiController extends ApiController {
         $this->requireReadPermission();
 
         $data = $this->collect(self::DEFAULT_DAYS, 'none', 0);
-        header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+        if (!headers_sent())
+            header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
         Http::response(200, $this->toPrometheus($data),
             'text/plain; version=0.0.4', '');
     }
@@ -127,7 +128,8 @@ class MonitoringApiController extends ApiController {
         $data['days'] = $days;
         $data['list'] = $list;
 
-        header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+        if (!headers_sent())
+            header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
         Http::response(200, json_encode($data,
             JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
             'application/json', '');

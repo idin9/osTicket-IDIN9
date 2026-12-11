@@ -164,6 +164,37 @@ osTicket v1.18.5
 * fix(auth): rotate session and CSRF state at login (d8d72a7)
 
 
+osTicket v1.18.5.4 — Monitoring fix (ticket__cdata) + Thai Job Report font
+==========================================================================
+
+### Fixes
+* Monitoring API (`include/api.monitoring.php`): `ticketList()` joined
+  `ticket.priority_id`, a column that does **not** exist in the osTicket 1.18
+  schema (priority lives in `<prefix>ticket__cdata.priority`), so
+  `GET /api/metrics.json` returned **500 "Unable to collect metrics"** on any
+  instance that actually has tickets. The query now joins `ticket__cdata`
+  for `priority`, and `ticket__cdata.subject` fills the subject when the
+  dynamic-form lookup finds nothing. Reported from production
+  (supportdesk.in.th/idin9: 500 → 200, 14 open tickets); fix from the
+  KhunTony (IDIN9) patch series. `GET /api/metrics` (Prometheus) never built
+  the ticket list and was unaffected.
+* Guard the `Cache-Control` header emission with `headers_sent()`.
+
+### Additions
+* Job Report PDF renders with the Thai house font **TH Sarabun New**:
+  mPDF font registration in `class.pdf.php` (with mPDF's script→font
+  switching disabled for the `ticket-jobreport` template only, so Garuda
+  cannot hijack Thai), template CSS/size/margin tuning so a 2-line Thai
+  subject fits one page, and 4 TTFs patched to add the glyphs mPDF/ICU emit
+  that stock TH Sarabun New lacks (see `THSarabunNew-PATCH-NOTES.md`).
+* Regression guard in the offline test harness: every `t.<column>` /
+  `c.<column>` the monitoring API emits is now validated against
+  `setup/inc/streams/core/install-mysql.sql` — this is what catches
+  schema-mismatch bugs like the `t.priority_id` one before release.
+
+* Bumped MAJOR_VERSION to 1.18.5.4.
+
+
 osTicket v1.18.5.3 — Merge fork v1.18.4.21–1.18.4.29 into the v1.18.5 line
 ==========================================================================
 
