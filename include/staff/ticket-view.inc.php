@@ -96,6 +96,8 @@ if($ticket->isOverdue())
                  class="icon-file-text-alt"></i> <?php echo __('Thread + Internal Notes'); ?></a>
                  <li title="PDF File"><a class="no-pjax" target="_blank" href="tickets.php?id=<?php echo $ticket->getId(); ?>&a=print&notes=1&events=1"><i
                  class="icon-file-text-alt"></i> <?php echo __('Thread + Internal Notes + Events'); ?></a>
+                 <li title="PDF File"><a class="no-pjax" target="_blank" href="tickets.php?id=<?php echo $ticket->getId(); ?>&a=jobreport"><i
+                 class="icon-briefcase"></i> <?php echo __('Job Report'); ?></a>
                  <?php if (extension_loaded('zip')) { ?>
                  <li title="ZIP Archive"><a class="no-pjax" target="_blank" href="tickets.php?id=<?php echo $ticket->getId(); ?>&a=zip&notes=1"><i
                  class="icon-folder-close-alt"></i> <?php echo __('Thread + Internal Notes + Attachments'); ?></a>
@@ -445,16 +447,19 @@ if($ticket->isOverdue())
                         <span id="user-<?php echo $ticket->getOwnerId(); ?>-email"><?php echo Format::htmlchars($ticket->getEmail()); ?></span>
                     </td>
                 </tr>
-<?php   if ($user->getOrganization()) { ?>
+<?php   if ($org = $user->getOrganization()) { ?>
                 <tr>
                     <th><?php echo __('Organization'); ?>:</th>
                     <td><i class="icon-building"></i>
-                    <?php echo Format::htmlchars($user->getOrganization()->getName()); ?>
+                    <?php echo Format::htmlchars($org->getName()); ?>
                         <a href="tickets.php?<?php echo Http::build_query(array(
                             'status'=>'open', 'a'=>'search', 'orgid'=> $user->getOrgId()
                         )); ?>" title="<?php echo __('Related Tickets'); ?>"
                         data-dropdown="#action-dropdown-org-stats">
-                        (<b><?php echo $user->getNumOrganizationTickets(); ?></b>)
+                        (<b><?php
+                            $credit = $org->getSupportCreditUsage();
+                            echo sprintf('%d/%d', $credit['used'], $credit['total']);
+                        ?></b>)
                         </a>
                             <div id="action-dropdown-org-stats" class="action-dropdown anchor-right">
                                 <ul>

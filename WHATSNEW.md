@@ -164,6 +164,26 @@ osTicket v1.18.5
 * fix(auth): rotate session and CSRF state at login (d8d72a7)
 
 
+osTicket v1.18.5.3 — Merge fork v1.18.4.21–1.18.4.29 into the v1.18.5 line
+==========================================================================
+
+### Changes
+* Merged the remote `develop` branch state (fork releases v1.18.4.21 through
+  v1.18.4.29) into the v1.18.5 line, keeping both sides' work:
+  * Tasks **Kanban** board (Doing/Verifying lanes, 7-day Completed window,
+    shared API + MCP tooling under `mcp/`)
+  * **KB API** permission checkboxes, keyword handling and reply alert fixes
+  * Organization **support credit cap** enforcement with (used/total) display
+    and the on-site **Job Report** PDF
+  * Client/staff UI fixes (login box borders, queue tables/cards/badges,
+    sticky headers & filter bars, form-control normalization, footer,
+    light client-portal theme default) and staff theme CSS cache-busting
+* Conflicts in `bootstrap.php`, `api/http.php`, `api/README.md` and
+  `WHATSNEW.md` were resolved by keeping both sides (monitoring routes and
+  Kanban routes coexist; KB docs and monitoring docs both kept).
+* Bumped MAJOR_VERSION to 1.18.5.3.
+
+
 osTicket v1.18.5.2 — Monitoring API for Grafana
 =================================================
 
@@ -204,8 +224,99 @@ osTicket v1.18.5.1 — Merge upstream osTicket v1.18.5
   resolved in favour of upstream's new draft-upload design while keeping
   the fork's customizations (ticket/KB API endpoints, `can_read_tickets`,
   modern theme, S3 plugin, `imageData` CSRF fix).
-* Bumped MAJOR_VERSION to 1.18.5.1.
+* Bumped MAJOR_VERSION to 1.18.5.1.osTicket v1.18.4.29 — Feature
+===========================================
 
+### Organization Support Credits
+* The ticket's **Organization** row now shows the credit ratio instead of the
+  plain ticket count: `(47/100)`, or `(93/0)` when the credit is unlimited (0).
+  The separate **Support Credit** row was dropped since it repeated the same
+  numbers, and the organization page now prints `used/0` rather than
+  "Unlimited".
+* Organizations at or over their credit cap no longer open new tickets. A
+  client portal or email submission from an org member is still accepted, then
+  immediately closed with a private note and one email telling the requester
+  that the organization has reached its ticket limit and should contact sales
+  (plus the org's sales rep address when one is configured). The bounced
+  ticket is marked with the spare `FLAG_LIMIT_BOUNCED` ticket flag, so
+  replying to it cannot reopen it.
+* Staff-created tickets bypass the cap, deleting a ticket returns its credit,
+  and a credit of 0 continues to mean unlimited.
+
+
+osTicket v1.18.4.28 — Bug Fix
+===========================================
+
+### Tasks Kanban Board
+* Removed a duplicate, orphaned `KanbanApiController` class that another commit
+  had placed in `include/api.kanban.php`. The controller lives in `api/kanban.php`
+  (wired into `api/http.php`), so the include/ copy was never loaded and only
+  risked a fatal "Cannot redeclare class" if both were ever included.
+
+
+osTicket v1.18.4.27 — Improvement
+===========================================
+
+### Tasks Kanban Board
+* Renamed the `Pending` lane to **Doing** and added a **Verifying** lane, so
+  the board now flows Open → Doing → Verifying → Completed. The open sub-lanes
+  are persisted via spare `KANBAN_DOING` / `KANBAN_VERIFYING` flag bits, so a
+  card's lane survives reloads and moves.
+* The **Completed** column now shows only tasks closed within the last 7 days.
+
+
+osTicket v1.18.4.26 — Bug Fix
+===========================================
+
+### Knowledge Base / Tickets API Fixes
+* `POST /kb/faqs.json` and FAQ creation now store the supplied `keywords`
+  (trimmed), instead of hard-coding a single space.
+* `GET /kb/faqs/{id}.json` now returns the `keywords` field on read.
+* `POST /tickets/{id}/reply.json` honors the `alert` request flag and passes
+  it through to `Ticket::postReply`.
+
+
+osTicket v1.18.4.25 — Feature
+===========================================
+
+### Tasks Kanban Board
+* New **Kanban** submenu under the Tasks tab (`tasks.php?a=kanban`) rendering a
+  drag-and-drop board of task cards grouped by status, with assignee, due date
+  and department shown on each card.
+* Cards are moved between columns via jQuery UI Sortable; dropping reassigns the
+  task's status through `Task::setStatus` and optionally reassigns the agent/team.
+* Board filters for assignee, department, team, due date and free-text search
+  reuse the existing `Task::objects()` visibility constraints.
+* New REST API (`api/kanban.php`, `KanbanApiController`) under the `^/tasks`
+  group: `GET /tasks/kanban.json`, `GET /tasks/kanban/statuses.json`,
+  `POST /tasks/kanban/move.json`, `POST /tasks.json`, `GET /tasks/{id}.json`
+  and `POST /tasks/{id}.json`. Auth is API-key plus existing Task role/Dept
+  checks.
+* MCP server gains Kanban tools (`list_kanban_board`, `list_kanban_columns`,
+  `move_kanban_card`, `create_kanban_task`, `update_kanban_task`) on the
+  `osTicketMCP` client and a board-aware server description.
+
+
+osTicket v1.18.4.24 — Bug Fix
+===========================================
+
+### Fixes
+* Cache-bust the staff theme stylesheets (`scp/css/scp.css`, `css/tokens.css`,
+  `scp/css/modern/*.css`) with a `?v=MAJOR_VERSION` query parameter. Browsers
+  were serving the cached CSS for up to 4 hours after deployment, so the
+  systemic UI fixes (uniform 38px controls/buttons, soft focus rings, flex
+  filter/action bars, redactor toolbar and sub-nav cleanup) didn't appear
+  until the browser cache expired.
+
+
+osTicket v1.18.4.21 — Bug Fix
+===========================================
+
+### Fixes
+* Client portal now defaults to the light theme: `<html>` is rendered with
+  `data-theme="light"` so the portal no longer follows the OS `prefers-color-scheme`
+  (which rendered dark for users on dark-mode devices). This matches the staff
+  panel default introduced in v1.18.4.19.
 
 osTicket v1.18.4.20 — Bug Fix
 ===========================================

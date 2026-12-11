@@ -27,8 +27,15 @@ $dispatcher = patterns('',
         // Monitoring / metrics endpoints (Grafana, Prometheus, ...)
         url_get("^/metrics$", array('api.monitoring.php:MonitoringApiController','prometheus')),
         url_get("^/metrics\.json$", array('api.monitoring.php:MonitoringApiController','snapshot')),
-        url('^/tasks/', patterns('',
-                url_post("^cron$", array('api.cron.php:CronApiController', 'execute'))
+        // Task cron + Kanban endpoints
+        url('^/tasks', patterns('',
+                url_post("^/cron$", array('api.cron.php:CronApiController', 'execute')),
+                url_get("^/kanban\.(?P<format>json)$", array('api.kanban.php:KanbanApiController','board')),
+                url_get("^/kanban/statuses\.(?P<format>json)$", array('api.kanban.php:KanbanApiController','statuses')),
+                url_post("^/kanban/move\.(?P<format>json)$", array('api.kanban.php:KanbanApiController','move')),
+                url_post("^\.(?P<format>json)$", array('api.kanban.php:KanbanApiController','createTask')),
+                url_get("^/(?P<id>\d+)\.(?P<format>json)$", array('api.kanban.php:KanbanApiController','readTask')),
+                url_post("^/(?P<id>\d+)\.(?P<format>json)$", array('api.kanban.php:KanbanApiController','updateTask'))
          )),
         // KB (Knowledge Base) API endpoints
         url('^/kb/', patterns('',

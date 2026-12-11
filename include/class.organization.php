@@ -145,6 +145,37 @@ class OrganizationModel extends VerySimpleModel {
         return $this->check(self::ASSIGN_AGENT_MANAGER);
     }
 
+    // Support ticket credit allowance for this organization (0 = unlimited)
+    function getSupportCredit() {
+        if ($this->extra) {
+            $extra = JsonDataParser::parse($this->extra);
+            if (is_array($extra) && isset($extra['support_credit']))
+                return (int) $extra['support_credit'];
+        }
+        return 0;
+    }
+
+    function setSupportCredit($count) {
+        $extra = $this->extra ? JsonDataParser::parse($this->extra) : array();
+        if (!is_array($extra))
+            $extra = array();
+        if (($count = (int) $count) > 0)
+            $extra['support_credit'] = $count;
+        else
+            unset($extra['support_credit']);
+        $this->set('extra', $extra ? JsonDataEncoder::encode($extra) : null);
+    }
+
+    // ['used' => n, 'total' => m]; total 0 = unlimited
+    function getSupportCreditUsage() {
+        // Total tickets ever opened for this organization
+        require_once(INCLUDE_DIR.'class.ticket.php');
+        $used = Ticket::objects()
+            ->filter(array('user__org_id' => $this->getId()))
+            ->count();
+        return array('used' => $used, 'total' => $this->getSupportCredit());
+    }
+
     function autoFlagChanged($flag, $var) {
         if (($flag && !$var) || (!$flag && $var))
             return true;
@@ -276,6 +307,7 @@ implements TemplateVariable, Searchable {
                 $base[$ck] = true;
         }
         $base['sales_rep_email'] = $this->getSalesRepEmail();
+        $base['support_credit'] = $this->getSupportCredit();
         return $base;
     }
 
@@ -581,6 +613,7 @@ implements TemplateVariable, Searchable {
         $this->set('domain', $vars['domain']);
         $this->set('manager', $vars['manager'] ?: '');
         $this->setSalesRepEmail($vars['sales_rep_email']);
+        $this->setSupportCredit($vars['support_credit'] ?? 0);
         if (!empty($vars['contacts']) && is_array($vars['contacts'])) {
             foreach ($this->allMembers() as $u) {
                 $u->setPrimaryContact(array_search($u->id, $vars['contacts']) !== false);

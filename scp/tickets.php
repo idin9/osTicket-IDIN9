@@ -536,6 +536,14 @@ if($ticket) {
         elseif (!$ticket->pdfExport($_REQUEST['psize'], $_REQUEST['notes'], $_REQUEST['events']))
             $errors['err'] = __('Unable to export the ticket to PDF for print.')
                 .' '.__('Internal error occurred');
+    } elseif($_REQUEST['a'] == 'jobreport') {
+        if (!extension_loaded('mbstring'))
+            $errors['err'] = sprintf('%s %s',
+                'mbstring',
+                __('extension required to print ticket to PDF'));
+        elseif (!$ticket->jobReportExport($_REQUEST['psize']))
+            $errors['err'] = __('Unable to export the job report to PDF.')
+                .' '.__('Internal error occurred');
     } elseif ($_GET['a'] == 'zip' && !$ticket->zipExport($_REQUEST['notes'], $_REQUEST['tasks'])) {
         $errors['err'] = __('Unable to export the ticket to ZIP.')
             .' '.__('Internal error occurred');

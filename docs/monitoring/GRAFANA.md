@@ -7,7 +7,7 @@ This guide connects Grafana to the osTicket monitoring API added in v1.18.5.2:
 | `GET /api/metrics` | Prometheus text | Prometheus / Grafana Agent / VictoriaMetrics scraping, alerting, long-term trends |
 | `GET /api/metrics.json` | JSON snapshot | Grafana **Infinity** data source: stat panels, ticket tables, daily series with auto refresh |
 
-Full endpoint reference: [`api/README.md`](../../api/README.md#8-monitoring-metrics-prometheus).
+Full endpoint reference: [`api/README.md`](../../api/README.md#9-monitoring-metrics-prometheus).
 
 ---
 
