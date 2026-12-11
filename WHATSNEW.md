@@ -164,6 +164,52 @@ osTicket v1.18.5
 * fix(auth): rotate session and CSRF state at login (d8d72a7)
 
 
+osTicket v1.18.5.5 — Codebase Verification & Bug Fixes
+======================================================
+
+### Fixes
+* **Kanban REST API (`include/api.kanban.php`)**: Moved `api/kanban.php` to
+  `include/api.kanban.php`. Commit `b980776a` had mistakenly removed
+  `include/api.kanban.php`, leaving `api/http.php`'s `api.kanban.php:KanbanApiController`
+  routes broken with a fatal `Class "KanbanApiController" not found` error
+  (affecting all 6 Kanban/task REST endpoints and MCP task tools).
+* **Monitoring API (`include/api.monitoring.php`)**:
+  * Join `TICKET_PRIORITY_TABLE` on `CAST(p.priority_id AS CHAR) = c.priority`
+    and return `COALESCE(p.priority_desc, p.priority, c.priority)` so
+    `priority` reports the human-readable priority name (e.g. `Normal`, `High`)
+    instead of the numeric `priority_id` stored in `ticket__cdata.priority`.
+  * Fix `subjects()` dynamic-form lookup: `TicketForm::getInstance()` returns
+    an unsaved `DynamicFormEntry` whose `getId()` is `null` (`0`), causing
+    `AND entry.form_id = 0` to match zero rows; now uses `$form->getFormId()`
+    with `ticket__cdata.subject` retained as fallback.
+  * Call `TicketForm::ensureDynamicDataView(true, false)` before joining
+    `ticket__cdata` so `/api/metrics.json` does not 500 after a form edit drops
+    the cdata table.
+* **Kanban logic (`include/class.kanban.php`)**:
+  * Call `TaskForm::ensureDynamicDataView(true, false)` in `getBoard()` so a
+    missing `task__cdata` table is rebuilt instead of calling `die()`.
+  * Fix `updateTask()` title update to modify the task's existing
+    `DynamicFormEntry` via `$task->getDynamicData(true)` instead of inserting
+    a duplicate form entry via `TaskForm::getInstance($id, true)`.
+* **API CIDR validation (`include/class.api.php`, `include/class.validator.php`)**:
+  * Enforce IPv4 (`/0..32`) and IPv6 (`/0..128`) integer mask bounds and
+    explicit `/0` handling so invalid masks cannot trigger PHP 8 `ValueError`
+    negative bit-shifts or out-of-bounds offsets.
+* **Staff UI switcher (`include/staff/header.inc.php`)**: Move `$useModernUI`
+  and `setcookie('ost_modern_ui', ...)` above HTML output (guarded with
+  `!headers_sent()`) so `?ui=modern` / `?ui=classic` cookies persist properly.
+* **Ticket merge API (`include/api.tickets.php`)**: Add the documented
+  snake_case merge options (`merge_type`, `child_status_id`,
+  `parent_status_id`, `delete_child`, `move_tasks`) to `getRequestStructure()`
+  to eliminate spurious system-log warnings on `POST /api/tickets/<id>/merge.json`.
+* **KB API (`include/api.kb.php`)**: Send `Content-Type: application/json` on
+  FAQ and Category create/update/delete responses instead of `text/html`.
+* **PHP 8 null-safety**: Guard `$vars['sales_rep_email']` in
+  `include/class.organization.php` and `$user` in
+  `include/staff/templates/ticket-jobreport.tmpl.php`.
+* Bumped MAJOR_VERSION to 1.18.5.5.
+
+
 osTicket v1.18.5.4 — Monitoring fix (ticket__cdata) + Thai Job Report font
 ==========================================================================
 

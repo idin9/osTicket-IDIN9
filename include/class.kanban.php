@@ -3,7 +3,7 @@
     class.kanban.php
 
     Shared Kanban board logic for the Tasks module. Used by both the
-    staff UI (scp/ajax.php) and the public REST API (api/kanban.php).
+    staff UI (scp/ajax.php) and the public REST API (include/api.kanban.php).
 
     Jared Hancock
     Copyright (c)  2006-2013 osTicket
@@ -66,7 +66,7 @@ class Kanban {
     }
 
     static function getBoard($filters=array(), $staff=null) {
-        TaskForm::ensureDynamicDataView();
+        TaskForm::ensureDynamicDataView(true, false);
 
         $query = Task::objects();
 
@@ -325,9 +325,13 @@ class Kanban {
         }
 
         if (!empty($vars['title'])) {
-            $tf = TaskForm::getInstance($task->getId(), true);
-            $tf->setAnswer('title', $vars['title']);
-            $tf->save();
+            foreach ($task->getDynamicData(true) as $entry) {
+                if ($entry->getAnswer('title')) {
+                    $entry->setAnswer('title', $vars['title']);
+                    $entry->save();
+                    break;
+                }
+            }
         }
 
         if (!$task->save())

@@ -222,11 +222,14 @@ class Validator {
         // Accept CIDR notation (e.g. 172.16.0.0/16, 0.0.0.0/0)
         if (strpos($ip, '/') !== false) {
             list($addr, $mask) = explode('/', $ip, 2);
-            if (!filter_var($addr, FILTER_VALIDATE_IP))
+            if (!ctype_digit((string) $mask))
                 return false;
-            if (!is_numeric($mask) || (int)$mask < 0 || (int)$mask > 128)
-                return false;
-            return true;
+            $mask = (int) $mask;
+            if (filter_var($addr, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4))
+                return $mask >= 0 && $mask <= 32;
+            if (filter_var($addr, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6))
+                return $mask >= 0 && $mask <= 128;
+            return false;
         }
         return filter_var($ip, FILTER_VALIDATE_IP) !== false;
     }

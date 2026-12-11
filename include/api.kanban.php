@@ -1,6 +1,6 @@
 <?php
 /*********************************************************************
-    kanban.php
+    api.kanban.php
 
     Kanban REST API controller for the Tasks module.
 

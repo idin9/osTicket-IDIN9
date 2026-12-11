@@ -118,7 +118,7 @@ div.hr {
     </tr>
     <tr>
         <th><?php echo __('Contact Point'); ?></th>
-        <td><?php echo Format::htmlchars($ticket->getOwner()->getName()); ?></td>
+        <td><?php echo $user ? Format::htmlchars($user->getName()) : '&mdash;'; ?></td>
         <th><?php echo __('Phone'); ?></th>
         <td><?php echo $ticket->getPhoneNumber()
             ? Format::htmlchars($ticket->getPhoneNumber()) : '&mdash;'; ?></td>

@@ -457,7 +457,7 @@ implements TemplateVariable, Searchable {
             }
         }
 
-        if ($vars['sales_rep_email']
+        if (!empty($vars['sales_rep_email'])
                 && !Validator::is_email($vars['sales_rep_email']))
             $errors['sales_rep_email'] = __('Enter a valid email address');
 
@@ -612,7 +612,7 @@ implements TemplateVariable, Searchable {
         // Set staff and primary contacts
         $this->set('domain', $vars['domain']);
         $this->set('manager', $vars['manager'] ?: '');
-        $this->setSalesRepEmail($vars['sales_rep_email']);
+        $this->setSalesRepEmail($vars['sales_rep_email'] ?? '');
         $this->setSupportCredit($vars['support_credit'] ?? 0);
         if (!empty($vars['contacts']) && is_array($vars['contacts'])) {
             foreach ($this->allMembers() as $u) {

@@ -60,6 +60,7 @@ class TicketApiController extends ApiController {
                     'note', 'status_id', 'title',
                     'note_status_id', 'reply_status_id',
                     'tids', 'childStatusId', 'parentStatusId', 'combine', 'delete-child', 'move-tasks', 'participants',
+                    'merge_type', 'child_status_id', 'parent_status_id', 'delete_child', 'move_tasks',
                 ]);
                 break;
         }

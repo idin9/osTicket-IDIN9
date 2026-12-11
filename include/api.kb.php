@@ -112,10 +112,10 @@ class KbApiController extends ApiController {
 
         $faq->updateTopics($vars['topics']);
 
-        $this->response(201, json_encode(array(
+        $this->jsonResponse(201, array(
             'faq_id' => $faq->getId(),
             'question' => $faq->getQuestion(),
-        ), JSON_PRETTY_PRINT));
+        ));
     }
 
     function updateFaq($id, $format) {
@@ -147,10 +147,10 @@ class KbApiController extends ApiController {
 
         $errors = array();
         if ($faq->update($vars, $errors)) {
-            $this->response(200, json_encode(array(
+            $this->jsonResponse(200, array(
                 'faq_id' => $faq->getId(),
                 'question' => $faq->getQuestion(),
-            ), JSON_PRETTY_PRINT));
+            ));
         } else {
             $this->exerr(400, Format::array_implode("\n", "\n", $errors));
         }
@@ -170,7 +170,7 @@ class KbApiController extends ApiController {
             return $this->exerr(404, __('FAQ article not found'));
 
         if ($faq->delete())
-            $this->response(200, json_encode(array('deleted' => $faq->getId())));
+            $this->jsonResponse(200, array('deleted' => $faq->getId()));
         else
             $this->exerr(500, __('Unable to delete FAQ article'));
     }
@@ -255,10 +255,10 @@ class KbApiController extends ApiController {
         if (!$category->save())
             return $this->exerr(500, __('Unable to create category'));
 
-        $this->response(201, json_encode(array(
+        $this->jsonResponse(201, array(
             'category_id' => $category->getId(),
             'name' => $category->getName(),
-        ), JSON_PRETTY_PRINT));
+        ));
     }
 
     function updateCategory($id, $format) {
@@ -287,10 +287,10 @@ class KbApiController extends ApiController {
 
         $errors = array();
         if ($category->update($vars, $errors)) {
-            $this->response(200, json_encode(array(
+            $this->jsonResponse(200, array(
                 'category_id' => $category->getId(),
                 'name' => $category->getName(),
-            ), JSON_PRETTY_PRINT));
+            ));
         } else {
             $this->exerr(400, Format::array_implode("\n", "\n", $errors));
         }
@@ -310,7 +310,7 @@ class KbApiController extends ApiController {
             return $this->exerr(404, __('Category not found'));
 
         if ($category->delete())
-            $this->response(200, json_encode(array('deleted' => $category->getId())));
+            $this->jsonResponse(200, array('deleted' => $category->getId()));
         else
             $this->exerr(500, __('Unable to delete category. It may contain FAQ articles or subcategories.'));
     }
@@ -318,6 +318,11 @@ class KbApiController extends ApiController {
     /*
      * ===================== Helper Methods =====================
      */
+
+    private function jsonResponse($code, $data) {
+        Http::response($code, json_encode($data, JSON_PRETTY_PRINT), 'application/json');
+        exit();
+    }
 
     private function faqToArray($faq) {
         return array(

@@ -9,10 +9,32 @@ $title = ($ost && ($title=$ost->getPageTitle()))
 $theme = 'light';
 if (isset($_GET['theme']) && in_array($_GET['theme'], array('dark', 'light', 'system'))) {
     $theme = $_GET['theme'];
-    setcookie('ost_theme', $theme, time() + 86400 * 365, '/');
+    if (!headers_sent())
+        setcookie('ost_theme', $theme, time() + 86400 * 365, '/');
 } elseif (isset($_COOKIE['ost_theme'])
         && in_array($_COOKIE['ost_theme'], array('dark', 'light', 'system'))) {
     $theme = $_COOKIE['ost_theme'];
+}
+
+// Modern UI switcher — respects: URL param > cookie > staff preference > system config
+$useModernUI = $cfg->isModernUiEnabled();
+if (isset($_GET['ui'])) {
+    if ($_GET['ui'] == 'modern') {
+        $useModernUI = true;
+        if (!headers_sent())
+            setcookie('ost_modern_ui', '1', time() + 86400 * 365, '/');
+    } elseif ($_GET['ui'] == 'classic') {
+        $useModernUI = false;
+        if (!headers_sent())
+            setcookie('ost_modern_ui', '0', time() + 86400 * 365, '/');
+    }
+} elseif (isset($_COOKIE['ost_modern_ui'])) {
+    $useModernUI = $_COOKIE['ost_modern_ui'] == '1';
+} elseif (isset($thisstaff) && $thisstaff->modern_ui) {
+    if ($thisstaff->modern_ui == 'modern')
+        $useModernUI = true;
+    elseif ($thisstaff->modern_ui == 'classic')
+        $useModernUI = false;
 }
 
 if (!isset($_SERVER['HTTP_X_PJAX'])) { ?>
@@ -62,26 +84,7 @@ if (osTicket::is_ie())
     <link type="text/css" rel="stylesheet" href="<?php echo ROOT_PATH; ?>css/select2.min.css">
     <link type="text/css" rel="stylesheet" href="<?php echo ROOT_PATH; ?>css/rtl.css"/>
     <link type="text/css" rel="stylesheet" href="<?php echo ROOT_PATH ?>scp/css/translatable.css"/>
-    <?php
-    // Modern UI switcher — respects: URL param > staff preference > system config
-    $useModernUI = $cfg->isModernUiEnabled();
-    if (isset($_GET['ui'])) {
-        if ($_GET['ui'] == 'modern') {
-            $useModernUI = true;
-            setcookie('ost_modern_ui', '1', time() + 86400 * 365, '/');
-        } elseif ($_GET['ui'] == 'classic') {
-            $useModernUI = false;
-            setcookie('ost_modern_ui', '0', time() + 86400 * 365, '/');
-        }
-    } elseif (isset($_COOKIE['ost_modern_ui'])) {
-        $useModernUI = $_COOKIE['ost_modern_ui'] == '1';
-    } elseif (isset($thisstaff) && $thisstaff->modern_ui) {
-        if ($thisstaff->modern_ui == 'modern')
-            $useModernUI = true;
-        elseif ($thisstaff->modern_ui == 'classic')
-            $useModernUI = false;
-    }
-    if ($useModernUI) { ?>
+    <?php if ($useModernUI) { ?>
     <script type="text/javascript">
     (function() {
         var root = document.documentElement,

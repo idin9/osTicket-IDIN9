@@ -261,20 +261,30 @@ class ApiController extends Controller {
         if (strpos($cidr, '/') === false)
             return $ip === $cidr;
 
-        list($subnet, $mask) = explode('/', $cidr, 2);
-        $mask = (int) $mask;
+        list($subnet, $maskStr) = explode('/', $cidr, 2);
+        if (!ctype_digit((string) $maskStr))
+            return false;
+        $mask = (int) $maskStr;
 
         if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4)
                 && filter_var($subnet, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4)) {
+            if ($mask < 0 || $mask > 32)
+                return false;
+            if ($mask === 0)
+                return true;
             $ip = ip2long($ip);
             $subnet = ip2long($subnet);
-            $mask = -1 << (32 - $mask) & 0xFFFFFFFF;
-            return ($ip & $mask) === ($subnet & $mask);
+            $maskBits = (-1 << (32 - $mask)) & 0xFFFFFFFF;
+            return ($ip & $maskBits) === ($subnet & $maskBits);
         }
 
         // IPv6
         if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6)
                 && filter_var($subnet, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6)) {
+            if ($mask < 0 || $mask > 128)
+                return false;
+            if ($mask === 0)
+                return true;
             $ip = inet_pton($ip);
             $subnet = inet_pton($subnet);
             $bytes = intdiv($mask, 8);

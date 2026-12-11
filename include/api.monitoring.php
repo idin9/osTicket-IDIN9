@@ -255,6 +255,10 @@ class MonitoringApiController extends ApiController {
         if ($list === 'none' || $limit < 1)
             return array();
 
+        if (class_exists('TicketForm')
+                && method_exists('TicketForm', 'ensureDynamicDataView'))
+            TicketForm::ensureDynamicDataView(true, false);
+
         $where = ($list === 'all_open')
             ? "s.state NOT IN ('closed', 'resolved')"
             : "s.state = 'open'";
@@ -264,12 +268,14 @@ class MonitoringApiController extends ApiController {
             .' t.duedate, t.est_duedate, t.isoverdue, t.staff_id, t.team_id,'
             .' t.dept_id, t.isanswered,'
             .' s.name AS status_name, s.state AS status_state,'
-            .' c.priority AS priority_name, c.subject AS cdata_subject,'
+            .' COALESCE(p.priority_desc, p.priority, c.priority) AS priority_name,'
+            .' c.subject AS cdata_subject,'
             .' st.firstname AS staff_firstname, st.lastname AS staff_lastname,'
             .' tm.name AS team_name, d.name AS dept_name'
             .' FROM '.TICKET_TABLE.' t'
             .' JOIN '.TICKET_STATUS_TABLE.' s ON s.id = t.status_id'
             .' LEFT JOIN '.TICKET_CDATA_TABLE.' c ON c.ticket_id = t.ticket_id'
+            .' LEFT JOIN '.TICKET_PRIORITY_TABLE.' p ON CAST(p.priority_id AS CHAR) = c.priority'
             .' LEFT JOIN '.STAFF_TABLE.' st ON st.staff_id = t.staff_id'
             .' LEFT JOIN '.TEAM_TABLE.' tm ON tm.team_id = t.team_id'
             .' LEFT JOIN '.DEPT_TABLE.' d ON d.id = t.dept_id'
@@ -303,7 +309,7 @@ class MonitoringApiController extends ApiController {
 
             $out[] = array(
                 'number' => $t['number'],
-                'subject' => isset($subjects[$t['ticket_id']])
+                'subject' => (isset($subjects[$t['ticket_id']]) && $subjects[$t['ticket_id']] !== '')
                     ? $subjects[$t['ticket_id']]
                     : (string)($t['cdata_subject'] ?? ''),
                 'status' => $t['status_name'],
@@ -341,8 +347,10 @@ class MonitoringApiController extends ApiController {
             ." AND field.name = 'subject'"
             .' AND entry.object_id IN ('.$idList.')';
 
-        if (($form = TicketForm::getInstance()))
-            $sql .= ' AND entry.form_id = '.(int)$form->getId();
+        if (($form = TicketForm::getInstance())
+                && method_exists($form, 'getFormId')
+                && ($formId = (int)$form->getFormId()) > 0)
+            $sql .= ' AND entry.form_id = '.$formId;
 
         if (($res = @db_query($sql, false)))
             while ($row = db_fetch_array($res))
